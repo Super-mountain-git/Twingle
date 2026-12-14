@@ -297,6 +297,9 @@ function paintSync(){const e=$('#syncst');if(e)e.textContent=syncState}
 /* ---------- speech: TTS ---------- */
 let VOICES=[];
 const GOODV=/premium|enhanced|향상|고음질|프리미엄|neural|natural/i;
+const vkey=v=>(v.name||'')+' '+(v.voiceURI||'');
+const isGood=v=>!!v&&GOODV.test(vkey(v));
+const BADV=/eloquence|grandma|grandpa|rocko|shelley|flo|reed|sandy|bahh|bells|boing|bubbles|cellos|wobble|good news|bad news|jester|organ|superstar|trinoids|whisper|zarvox|albert|fred|junior|ralph|kathy/i;
 function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en(-|_|$)/i.test(v.lang))}catch(e){}}
 if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){speechSynthesis.onvoiceschanged=loadVoices}}
 /* 아이폰은 목소리 목록을 늦게 줘요 — 준비될 때까지 잠깐 기다려요 (최대 1.5초) */
@@ -308,11 +311,29 @@ function pickVoice(){
  if(!VOICES.length)loadVoices();
  if(S.set.vname){const v=VOICES.find(v=>v.name===S.set.vname);if(v)return v}
  const us=VOICES.filter(v=>/en[-_]US/i.test(v.lang));const pool=us.length?us:VOICES;
- const pref=[GOODV,/samantha|ava|allison|susan|zoe|evan|nathan|tom|alex|aaron|nicky/i,/google/i];
- for(const r of pref){const v=pool.find(v=>r.test(v.name)&&!/eloquence|grandma|grandpa|rocko|shelley|flo|reed|sandy/i.test(v.name));if(v)return v}
+ const ok=v=>!BADV.test(vkey(v));
+ // 1) 프리미엄 → 2) 향상된 → 3) 자연스러운 기본 목소리 순서
+ const good=[...pool,...VOICES].filter(v=>isGood(v)&&ok(v));
+ const pg=good.find(v=>/premium|프리미엄/i.test(vkey(v))&&/en[-_]US/i.test(v.lang))||good.find(v=>/premium|프리미엄/i.test(vkey(v)))||good.find(v=>/en[-_]US/i.test(v.lang))||good[0];
+ if(pg)return pg;
+ const pref=[/ava|samantha|zoe|evan|nathan|allison|susan|tom|aaron|nicky|alex/i,/google/i];
+ for(const r of pref){const v=pool.find(v=>r.test(v.name)&&ok(v));if(v)return v}
  return pool.find(v=>v.localService)||pool[0]||null;
 }
-const hasGoodVoice=()=>VOICES.some(v=>GOODV.test(v.name));
+const hasGoodVoice=()=>VOICES.some(isGood);
+/* 레벨별 말하기 속도: 왕초보일수록 천천히. 설정의 천천히/보통/빠르게는 여기에 곱해져요 */
+const LVRATE={A1:.75,A2:.82,B1:.9,B2:.95};
+function ttsRate(txt,opt){
+ if(opt&&opt.rate)return opt.rate;
+ const lr=LVRATE[base(S.set.lv)]||.85,mult=(S.set.rate||.95)/.95,word=!/\s/.test(txt);
+ return Math.max(.5,Math.min(1.1,lr*mult*(word?.9:1)));
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* 처음 한 번: 기계음 같은 기본 목소리만 있으면 프리미엄 목소리 받는 법 안내 */
+function voiceTip(){
+ try{if(S.set.vtip||!VOICES.length||hasGoodVoice())return;S.set.vtip=1;save();
+  setTimeout(()=>toast(IS_IOS?'🎧 더 자연스러운 목소리: 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어 → Ava (프리미엄) 다운로드':'🎧 더 자연스러운 목소리는 설정 → 소리·말하기에서 안내를 확인하세요',9000),1500)}catch(e){}
+}
 const ABBR=[[/\be\.g\./gi,'for example'],[/\bi\.e\./gi,'that is'],[/\betc\./gi,'et cetera'],[/\bsb\b/g,'somebody'],[/\bsth\b/g,'something'],[/\bsth\./g,'something'],[/\bsb\./g,'somebody'],[/\bMr\./g,'Mister'],[/\bMrs\./g,'Missus'],[/\bDr\./g,'Doctor'],[/\bvs\./g,'versus']];
 const cleanTTS=t=>{
  let s=String(t||'');
@@ -325,7 +346,8 @@ const cleanTTS=t=>{
  return s.replace(/\s+/g,' ').replace(/\s+([,.!?])/g,'$1').trim();
 };
 /* 긴 글은 문장 단위로 나눠 이어 읽어요 (아이폰은 긴 글을 단조롭게 읽거나 끊어요) */
-const ttsChunks=s=>{const out=[];for(const p of s.match(/[^.!?]+[.!?]*/g)||[s]){const q=p.trim();if(!q)continue;if(out.length&&(out[out.length-1].length+q.length<90))out[out.length-1]+=' '+q;else out.push(q)}return out};
+const ttsChunks=s=>{const out=[];for(const p of s.match(/[^.!?]+[.!?]*/g)||[s]){const q=p.trim();if(!q)continue;if(out.length&&q.split(/\s+/).length<=1)out[out.length-1]+=' '+q;else out.push(q)}return out};
+const PAUSE=350;   // 문장 사이 쉬는 시간(ms)
 /* 오디오 모드는 처음 한 번만 정하고 바꾸지 않아요 — 모드를 바꿀 때마다 아이폰 볼륨 표시가 떠요 */
 let AUD_SET=false;
 function audioPlay(){if(AUD_SET)return;AUD_SET=true;try{if(navigator.audioSession&&navigator.audioSession.type==='auto')navigator.audioSession.type='playback'}catch(e){}}
@@ -341,11 +363,11 @@ function say(t,opt){
    if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await new Promise(r=>setTimeout(r,80))}
    if(!VOICES.length)await voicesReady();
    if(id!==SAYID){res();return}
-   const base0=S.set.rate||.95,word=!/\s/.test(txt);
-   const rate=opt.rate||(word?base0*.92:Math.min(1.25,base0*1.05));
-   const v=pickVoice(),parts=ttsChunks(txt);
-   for(const part of parts){
+   const rate=ttsRate(txt,opt);
+   const v=pickVoice(),parts=ttsChunks(txt);voiceTip();
+   for(let pi=0;pi<parts.length;pi++){const part=parts[pi];
     if(id!==SAYID)break;
+    if(pi)await sleep(PAUSE);if(id!==SAYID)break;
     await new Promise(done=>{
      const u=new SpeechSynthesisUtterance(part);u.lang=(v&&v.lang)||'en-US';if(v)u.voice=v;u.rate=rate;u.pitch=1;
      let ok=false;const fin=()=>{if(!ok){ok=true;clearTimeout(g);done()}};

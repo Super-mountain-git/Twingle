@@ -30,11 +30,11 @@
     const txt=cleanTTS(t);if(!txt){res();return}
     if(!VOICES.length)await voicesReady();
     if(id!==SAYID){res();return}
-    const base=S.set.rate||.95,word=!/\s/.test(txt.replace(/^(der|die|das)\s/i,''));
-    const rate=opt.rate||(word?base*.92:Math.min(1.25,base*1.05));
-    const v=pickVoice(),parts=ttsChunks(txt);
-    for(const part of parts){
+    const rate=ttsRate(txt,opt);
+    const v=pickVoice(),parts=ttsChunks(txt);voiceTip();
+    for(let pi=0;pi<parts.length;pi++){const part=parts[pi];
      if(id!==SAYID)break;
+     if(pi)await sleep(PAUSE);if(id!==SAYID)break;
      await TTS.speak({text:part,lang:(v&&v.lang)||'en-US',rate,pitch:1,volume:1,voice:(v&&v.idx!=null)?v.idx:-1,category:'playback',queueStrategy:0}).catch(()=>{});
     }
    }catch(e){}
