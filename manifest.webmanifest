@@ -1,0 +1,16 @@
+{
+  "name": "Wus 영어",
+  "short_name": "Wus",
+  "description": "with us — AI와 말로 대화하며 배우는 영어 · 일반 회화와 비즈니스 영어, 친구와 챌린지",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5b6dfd",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
