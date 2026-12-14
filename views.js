@@ -1,4 +1,4 @@
-/* Wus 영어 — 화면: 홈 · 프리톡 · 연습 · 챌린지 · 프로필 · 설정 */
+/* Twingle 영어 — 화면: 홈 · 프리톡 · 연습 · 챌린지 · 프로필 · 설정 */
 'use strict';
 const ACT={};
 const TABS=[['home','홈',I.home],['talk','프리톡',I.talk],['prac','연습',I.prac],['chal','챌린지',I.chal],['me','프로필',I.prof]];
@@ -8,7 +8,7 @@ const {G:GRAM,MP}=window.WUS_GRAMMAR;
 function nav(){
  const h=TABS.map(([k,n,ic])=>`<a href="#${k}" class="tab${route===k||(k==='me'&&route==='set')?' on':''}">${ic}<span>${n}</span></a>`).join('');
  $('#tabs').innerHTML=h;
- $('#side').innerHTML=`<div class="logo"><i>Wus</i>Wus</div>${h}<a href="#set" class="tab${route==='set'?' on':''}">${I.gear}<span>설정</span></a><div class="flame">${I.fire}<span>${streak()}</span></div>`;
+ $('#side').innerHTML=`<div class="logo"><i>Tw</i>Twingle</div>${h}<a href="#set" class="tab${route==='set'?' on':''}">${I.gear}<span>설정</span></a><div class="flame">${I.fire}<span>${streak()}</span></div>`;
  const fl=`<button class="flame big" data-act="gochal" aria-label="연속 학습 ${streak()}일">${I.fire}<span>${streak()}</span></button>`;
  let top;
  if(route==='home'){
@@ -44,7 +44,7 @@ function vCourse(){
  const open=popId==='none'?null:popId?LESS[popId]:cur;
  let path='';
  for(const u of UNITS[lv]){
-  path+=`<div class="udiv" data-u="${u.ci}"><span>유닛 ${u.no}<b>${esc(CH[u.ci].ko)}</b></span></div>`;
+  {const c=CH[u.ci],g=c.gr&&GRAM.find(x=>x[0]===c.gr);path+=`<div class="udiv" data-u="${u.ci}"><span>유닛 ${u.no}<b>${esc(c.ko)}</b>${c.tp?`<small class="ugoal">🎯 ${esc(c.tp)}${g?`<button class="ugr" data-act="gopen" data-id="${g[0]}">📘 ${esc(g[2])}</button>`:''}</small>`:''}</span></div>`}
   u.ls.forEach((L,i)=>{
    const d=lesDone(L),isCur=L===cur,r=S.les[L.id];
    path+=`<div class="nrow k${i%LIC.length}" style="transform:translateX(${OFF[i%OFF.length]}px)">${isCur?`<div class="nbub">${esc(L.title)}</div>`:''}<button class="cnode${d?' done':isCur?' cur':' todo'}" id="n-${L.id.replace('.','-')}" data-act="nodepop" data-id="${L.id}" aria-label="${esc(L.title)}">${d?I.check:LIC[i%LIC.length]}</button>${!isCur?`<span class="nlab">${esc(L.title)}${d&&r&&r.st?' '+'★'.repeat(r.st):''}</span>`:''}</div>`;
@@ -156,7 +156,7 @@ ACT.myscen=b=>{const t=(S.notes.myscen||[]).find(x=>x.id===b.dataset.id);if(t)to
 function topicSheet(t){
  const mine=t.cat==='mine',i=allTopics().indexOf(t);
  openSheet(`<div class="tsheet">
- <div class="tsh"><span class="tsav">${avatar(tAva(t,i),'')}</span><div style="flex:1"><b>${esc(t.ko)}</b><small>${mine?'@'+esc(ACC.nick)+' 작성':'Wus 추천 · '+esc(t.de)}${S.talk[t.id]?` · 💬 ${S.talk[t.id]}번`:''}</small></div>${mine?`<button class="chip" data-act="editscen" data-id="${t.id}">${I.edit} 수정</button>`:`<button class="ib" data-act="tfav" data-id="${t.id}" aria-label="즐겨찾기" style="color:${S.fav[t.id]?'#ff4d61':'var(--mu)'}">${S.fav[t.id]?I.heartf:I.heart}</button>`}</div>
+ <div class="tsh"><span class="tsav">${avatar(tAva(t,i),'')}</span><div style="flex:1"><b>${esc(t.ko)}</b><small>${mine?'@'+esc(ACC.nick)+' 작성':'Twingle 추천 · '+esc(t.de)}${S.talk[t.id]?` · 💬 ${S.talk[t.id]}번`:''}</small></div>${mine?`<button class="chip" data-act="editscen" data-id="${t.id}">${I.edit} 수정</button>`:`<button class="ib" data-act="tfav" data-id="${t.id}" aria-label="즐겨찾기" style="color:${S.fav[t.id]?'#ff4d61':'var(--mu)'}">${S.fav[t.id]?I.heartf:I.heart}</button>`}</div>
  <div class="trole"><span>${I.user}</span><div><small>나의 역할</small><b>${esc(t.me||MYROLE[t.cat]||'나')}</b></div></div>
  <div class="trole"><span>${I.botf}</span><div><small>AI의 역할</small><b>${esc(t.role)}</b></div></div>
  <div class="trole"><span>${I.wand}</span><div><small>상황 및 대화 주제</small><b>${esc(t.goal)}</b></div></div>
@@ -367,9 +367,9 @@ function vSettings(){
  ${fillCard()}
  <div class="card" style="display:grid;gap:14px"><b style="font-size:18px">알림</b>
   ${(()=>{const ps=pushState();return ps==='off'?`<p class="xs mu" style="margin:0">${ACC.srv?'알림 서버가 아직 준비되지 않았어요.':'알림은 서버 계정(구글 드라이브 저장)에서만 쓸 수 있어요.'}</p>`
-  :ps==='ios'?`<div class="sm">📲 아이폰은 <b>Safari 공유 버튼 → 홈 화면에 추가</b>한 뒤, 홈 화면의 <b>Wus</b> 앱에서 알림을 켤 수 있어요.</div>`
+  :ps==='ios'?`<div class="sm">📲 아이폰은 <b>Safari 공유 버튼 → 홈 화면에 추가</b>한 뒤, 홈 화면의 <b>Twingle</b> 앱에서 알림을 켤 수 있어요.</div>`
   :ps==='unsupported'?`<p class="xs mu" style="margin:0">이 브라우저는 알림을 지원하지 않아요.</p>`
-  :ps==='denied'?`<div class="sm">🔕 알림이 차단돼 있어요. ${IS_IOS?'아이폰 설정 → 알림 → Wus':'브라우저 사이트 설정'}에서 허용해 주세요.</div>`
+  :ps==='denied'?`<div class="sm">🔕 알림이 차단돼 있어요. ${IS_IOS?'아이폰 설정 → 알림 → Twingle':'브라우저 사이트 설정'}에서 허용해 주세요.</div>`
   :ps==='granted'?`<div class="row" style="justify-content:space-between"><span>🔔 이 기기 알림</span><b style="color:var(--ok)">켜짐</b></div>`
   :`<button class="btn big" data-act="pushon">🔔 이 기기에서 알림 켜기</button>`})()}
   <div style="display:grid;gap:6px"><span class="sm mu" style="font-weight:700">알림 종류</span><div class="seg">${[['all','모든 알림'],['lesson','레슨·연속 학습만'],['none','받지 않기']].map(([k,t])=>`<button class="${(pr.notif||'all')===k?'on':''}" data-act="pnotif" data-v="${k}">${t}</button>`).join('')}</div></div>
@@ -528,10 +528,10 @@ ACT.lesson=b=>openLesson(b.dataset.id);
 function openLesson(id){
  const L=LESS[id];if(!L)return;curL=L;closeSheet();
  const r=S.les[id]||{a:[0,0,0,0]};const a=r.a||[0,0,0,0];const n=L.words.length;
- const A=L.al?[['오늘의 수업',Math.round(L.al.it.length*.6)+'분','var(--yel)',I.play,'글자 카드 '+L.al.it.length+'개 + 듣고 고르기'],['따라 말하기',Math.round(L.al.it.length*.4)+'분','var(--red)',I.mic,'예시 단어 소리 내어 말하기'],['듣고 받아쓰기','4분','var(--pur)',I.apply,'오늘 배운 단어를 듣고 철자 쓰기'],['실전 대화','5분','#7c6cf2',I.chat,hasAI()?'AI와 이름·단어 철자 말하기':'철자 표현 따라 말하기']]:[['오늘의 수업',Math.round(n*.9)+'분','var(--yel)',I.play,'새 단어 '+n+'개 익히고 바로 퀴즈'],['스피킹 연습',Math.round(n*.6)+'분','var(--red)',I.mic,'예문 듣고 따라 말하기'],['상황별 응용 연습',Math.round(n*.7)+'분','var(--pur)',I.apply,'빈칸 채우기 · 문장 만들기'],['실전 대화','5분','#7c6cf2',I.chat,hasAI()?'AI 튜터와 이번 단어로 대화':'따라 말하기 대화 (AI 연결 시 자유 대화)']];
+ const A=L.al?[['오늘의 수업',Math.round(L.al.it.length*.6)+'분','var(--yel)',I.play,'글자 카드 '+L.al.it.length+'개 + 듣고 고르기'],['따라 말하기',Math.round(L.al.it.length*.4)+'분','var(--red)',I.mic,'예시 단어 소리 내어 말하기'],['듣고 받아쓰기','4분','var(--pur)',I.apply,'오늘 배운 단어를 듣고 철자 쓰기'],['실전 대화','5분','#7c6cf2',I.chat,hasAI()?'AI와 이름·단어 철자 말하기':'철자 표현 따라 말하기']]:[['오늘의 수업',Math.round(n*.9)+'분','var(--yel)',I.play,'새 단어 '+n+'개 익히고 '+(['A1','A2'].includes(base(L.lv))?'짝 맞추기·퀴즈':'바로 퀴즈')],['스피킹 연습',Math.round(n*.6)+'분','var(--red)',I.mic,'예문 듣고 따라 말하기'],['상황별 응용 연습',Math.round(n*.7)+'분','var(--pur)',I.apply,'빈칸 채우기 · 문장 만들기'],['실전 대화','5분','#7c6cf2',I.chat,hasAI()?'AI 튜터와 이번 단어로 대화':'따라 말하기 대화 (AI 연결 시 자유 대화)']];
  $('#lsn').innerHTML=`<div class="lhd"><button class="ib" data-act="lclose" aria-label="뒤로">${I.back}</button><span class="sm mu" style="font-weight:800">${lvName(L.lv)}${isBiz(L.lv)?' 비즈니스':''} · 레슨 ${L.day}/${LORDER[L.lv].length}</span><button class="ib" data-act="unitw" data-ci="${L.ci}" aria-label="유닛 단어">${I.book}</button></div>
  <div class="lbody">
- <div class="lhero"><span class="bg1"></span><span class="bg2"></span>${avatar(L.unit.tu,'ava')}<small>유닛 ${L.unit.no} · DAY ${L.no}</small><h1>${esc(L.ks.exk)}</h1><div class="de row" style="justify-content:center;gap:6px">${esc(L.ks.ex)} ${spkBtn(L.ks.ex)}</div></div>
+ <div class="lhero"><span class="bg1"></span><span class="bg2"></span>${avatar(L.unit.tu,'ava')}<small>유닛 ${L.unit.no} · DAY ${L.no}</small>${CH[L.ci]&&CH[L.ci].tp?`<div class="sm" style="font-weight:700;margin:2px 0 6px">🎯 ${esc(CH[L.ci].tp)}</div>`:''}<h1>${esc(L.ks.exk)}</h1><div class="de row" style="justify-content:center;gap:6px">${esc(L.ks.ex)} ${spkBtn(L.ks.ex)}</div></div>
  <div class="sm mu" style="font-weight:800;margin-top:6px">4개의 수업 활동</div>
  <div class="acts">${A.map(([t,m,c,ic,d],i)=>`<button class="act" data-act="lact" data-i="${i}"><span class="ic" style="background:${c}">${ic}</span><span><b>${t}</b><small>${m} · ${d}</small></span><span class="ok${a[i]?' on':''}">${I.check}</span></button>`).join('')}</div>
  ${r.st?`<div class="row" style="justify-content:center"><span class="starsbig" style="font-size:28px">${[1,2,3].map(k=>`<i class="${k<=r.st?'on':''}">★</i>`).join('')}</span></div>`:''}

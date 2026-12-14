@@ -1,4 +1,4 @@
-/* Wus 영어 — 카드 세션 엔진 · 레슨 활동 */
+/* Twingle 영어 — 카드 세션 엔진 · 레슨 활동 */
 'use strict';
 let SE=null,TM=null,REC=null;
 function openSes(kind,items,meta){
@@ -29,8 +29,9 @@ function distract(o,field,n){
 function clozeTok(o){if(o.c)return o.c;const t=o.ex.split(/\s+/).map(x=>x.replace(/[.,!?;:„“"]/g,''));return t.find(x=>norm(x).startsWith(norm(o.w.split(' ').pop()).slice(0,4)))||''}
 function hiKo(exk,ko){const keys=ko.split(/[,;·/()]/).map(x=>x.trim().replace(/(하다|되다|이다|다)$/,'')).filter(x=>x.length>=1).sort((a,b)=>b.length-a.length);const e=esc(exk);for(const k of keys){const kk=esc(k);if(kk&&e.includes(kk))return e.replace(kk,`<b class="hk">${kk}</b>`)}return e}
 function mkItem(o){
- let dir=S.set.dir==='mix'?(Math.random()<.5?'k2d':'d2k'):S.set.dir;
- let k=S.set.mode==='mix'?(Math.random()<.6?'mc':'ty'):S.set.mode==='type'?'ty':'mc';
+ const lb=o.ci!=null&&CH[o.ci]?base(CH[o.ci].lv):'B1';
+ let dir=S.set.dir==='mix'?(Math.random()<(lb==='A1'?.7:.5)?'d2k':'k2d'):S.set.dir;
+ let k=S.set.mode==='mix'?(Math.random()<({A1:.9,A2:.75,B1:.6,B2:.45}[lb]||.6)?'mc':'ty'):S.set.mode==='type'?'ty':'mc';
  if(o.w.split(' ').length>3)k='mc';
  if(k==='ty')dir='k2d';
  return{o,k,dir};
@@ -45,9 +46,14 @@ function drawQ(){
  const tag=miss?`<span class="pill" style="background:color-mix(in srgb,var(--bad) 14%,var(--bg));color:var(--bad)">다시 · ${miss}번 틀림</span>`:`<span class="pill">${o.ci!=null&&CH[o.ci]?(isBiz(CH[o.ci].lv)?'💼 '+base(CH[o.ci].lv):CH[o.ci].lv)+' · '+(/[.?!]$/.test(o.w)?'문장':TY[o.t]):esc(it.tag||'')}</span>`;
  if(it.k==='intro'){
   shell(`<div class="nvh"><span class="nvi">${I.book}</span>새로운 어휘</div>
-  <div class="nvc"><div class="nvw">${spkBtn(disp(o))}<div><div class="w">${dispH(o)}</div><div class="k">${esc(o.ko)}</div></div></div><div class="nvd"></div><p>${esc(koExp(o))}</p><div class="mu sm">[${esc(hangul(disp(o)))}] · ${esc(o.en)}</div>${STT_OK?`<div class="imic"><button class="mic-sm" data-act="intmic" id="intmic" aria-label="단어 말하기">${I.mic}</button><div><b class="sm" id="intst">눌러서 단어를 말해 보세요</b><div class="heard" id="heard" hidden></div></div></div>`:''}<div class="nvex"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><b>${esc(o.ex)}</b><div class="mu sm">${esc(o.exk)}</div></div>${spkBtn(o.ex)}</div></div></div>`,`<button class="btn big" data-act="introok" id="nextb">계속하기</button>`);
+  <div class="nvc"><div class="nvw">${spkBtn(disp(o))}<div><div class="w">${dispH(o)}</div><div class="k">${esc(o.ko)}</div></div></div><div class="nvd"></div><p>${esc(koExp(o))}</p><div class="mu sm">[${esc(hangul(disp(o)))}] · ${esc(o.en)}</div>${STT_OK?`<div class="imic"><button class="mic-sm" data-act="intmic" id="intmic" aria-label="단어 말하기">${I.mic}</button><div><b class="sm" id="intst">눌러서 단어를 말해 보세요</b><div class="heard" id="heard" hidden></div></div></div>`:''}${o.exf?'':`<div class="nvex"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><b>${esc(o.ex)}</b><div class="mu sm">${esc(o.exk)}</div></div>${spkBtn(o.ex)}</div></div>`}</div>`,`<button class="btn big" data-act="introok" id="nextb">계속하기</button>`);
   say(disp(o));return;
  }
+ if(it.k==='match'){
+  if(!it.L){it.L=shuf(it.ws.map(o=>o.id));it.R=shuf(it.ws.map(o=>o.id));it.done=new Set();it.selL=null;it.selR=null;it.bad=new Set()}
+  const cell=(side,id)=>{const w=WID[id];const d=it.done.has(id);return `<button class="mt${d?' done':''}" data-act="mtap" data-s="${side}" data-id="${esc(id)}"${d?' disabled':''}>${side==='L'?esc(shortKo(w.ko)):esc(disp(w))}</button>`};
+  shell(`<div class="fbt">의미가 일치하도록 짝을 지으세요</div><div class="mu sm" style="margin:-4px 0 14px">영어 카드를 누르면 발음이 들려요</div><div class="mtg">${it.L.map((id,j)=>cell('L',id)+cell('R',it.R[j])).join('')}</div><div id="fb"></div>`);
+  return}
  if(it.k==='aintro'){const x=it.x;
   shell(`<div class="nvh"><span class="nvi" style="font-weight:900;font-size:18px">Aa</span>새로운 글자</div>
   <div class="nvc"><div class="alhero"><b>${esc(x[0])}</b>${x[1]?spkBtn(x[1]):''}</div><div class="alname">[${esc(x[2])}]</div><div class="nvd"></div><p>${esc(x[5])}</p>${STT_OK?`<div class="imic"><button class="mic-sm" data-act="intmic" id="intmic" aria-label="말하기">${I.mic}</button><div><b class="sm" id="intst">눌러서 예시 단어 “${esc(x[3])}”를 말해 보세요</b><div class="heard" id="heard" hidden></div></div></div>`:''}<div class="nvex"><div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1"><b style="font-size:20px">${esc(x[3])}</b><div class="mu sm">${esc(x[4])} · [${esc(hangul(x[3]))}]</div></div>${spkBtn(x[3])}</div></div></div>`,`<button class="btn big" data-act="introok" id="nextb">계속하기</button>`);
@@ -124,7 +130,9 @@ function answer(ok,why,pickedId){
  const head=why==='time'?'시간 초과!':'아쉬워요!';const tf=$('#tf');if(tf)tf.style.display='none';
  const ansT=sent?`<div class="ans">${esc(o.ex)} ${spkBtn(o.ex)}</div>`:`<div class="ans">${dispH(o)} ${spkBtn(disp(o))}</div><div class="mu">${esc(o.ko)}</div>`;
  $('#fb').innerHTML=`<div class="fb no"><h3>${head} 맞힐 때까지 다시 나와요</h3>${ansT}${expBlock(o,m)}</div>`;
- const copy={...it,opts:null,rev:it.k==='cloze'?Math.min((it.rev||1)+1,Math.max(1,o.c.length-1)):it.rev};
+ let copy={...it,opts:null,rev:it.k==='cloze'?Math.min((it.rev||1)+1,Math.max(1,o.c.length-1)):it.rev};
+ // 같은 단어를 2번 넘게 틀리면 더 쉬운 형식(뜻 고르기)으로 다시 내요
+ if(m>=2&&o.ci!=null&&['ty','cloze','blank3','listen','order'].includes(it.k))copy={o,k:'mc',dir:'d2k'};
  SE.q.splice(Math.min(SE.i+3,SE.q.length),0,copy);
  setFoot();
  $('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -189,9 +197,35 @@ function lessonDone(L,r){
 ACT.lact=b=>startAct(curL,+b.dataset.i);
 ACT.lnext=b=>{const L=SE&&SE.meta.L;$('#ses').classList.remove('on');SE=null;startAct(L,+b.dataset.i)};
 /* 아직 뜻·예문이 없는 단어는 시작 전에 AI로 채워요 (한 번 채우면 모두 같이 써요) */
+/* 단계별 문제 구성
+   A1: 단어 카드 → 뜻 고르기(한→영 위주) → 4개마다 짝 맞추기, 마지막에 전체 짝 맞추기
+   A2: 카드 → 고르기·빈칸 → 4개마다 짝 맞추기
+   B1: 카드 → 빈칸·고르기 → 예문 듣고 고르기
+   B2: 카드 → 빈칸·영어로 쓰기 → 예문 듣고 고르기 */
+function lessonMix(ws,lv){
+ const b=base(lv),items=[];const hasEx=o=>!o.exf&&o.ex&&o.ex.split(/\s+/).length>=3;
+ for(let k=0;k<ws.length;k+=2){
+  const g=ws.slice(k,k+2);g.forEach(o=>items.push({o,k:'intro'}));
+  g.forEach((o,j)=>{const n=k/2+j;
+   if(b==='A1')items.push({o,k:'mc',dir:n%3===2?'k2d':'d2k'});
+   else if(b==='A2')items.push(o.c&&!o.exf&&n%2===0?{o,k:'blank3'}:{o,k:'mc',dir:n%2?'k2d':'d2k'});
+   else if(b==='B1')items.push(o.c&&!o.exf&&n%3!==2?{o,k:'blank3'}:{o,k:'mc',dir:'k2d'});
+   else items.push(o.c&&!o.exf&&n%2===0?{o,k:'blank3'}:o.w.split(' ').length<=3?{o,k:'ty',dir:'k2d'}:{o,k:'mc',dir:'k2d'});
+  });
+  if((b==='A1'||b==='A2')&&(k+2)%4===0){const m=matchSets(ws.slice(Math.max(0,k-2),k+2),5);if(m.length)items.push(m[0])}
+ }
+ if(b==='A1'){const m=matchSets(shuf(ws.slice()),5);if(m.length)items.push(m[0])}
+ if(b==='B1'||b==='B2')shuf(ws.filter(hasEx)).slice(0,2).forEach(o=>items.push({o,k:'listen'}));
+ return items;
+}
+/* 레슨 시작 전: 뜻이 없는 단어만 최대 3초 기다리고, 예문·영영 뜻은 뒤에서 채워요 */
 async function readyWords(ws){
- const miss=ws.filter(needFill);
- if(miss.length&&hasAI()){toast('단어 정보를 준비하고 있어요…',4000);try{await fillWords(miss)}catch(e){}}
+ const noKo=ws.filter(o=>!o.ko);
+ if(hasAI()){
+  const bg=ws.filter(needFill);
+  const p=bg.length?fillWords(bg).catch(()=>0):Promise.resolve(0);
+  if(noKo.length&&noKo.length>=ws.length/2){toast('단어 뜻을 불러오고 있어요…',2500);await Promise.race([p,new Promise(r=>setTimeout(r,3000))])}
+ }
  return ws.filter(o=>o.ko);
 }
 ACT.lnextles=()=>{const L=SE&&SE.meta.L;$('#ses').classList.remove('on');SE=null;const n=LORDER[L.lv][LORDER[L.lv].indexOf(L)+1];if(n){openLesson(n.id)}else{ACT.lclose();toast('코스의 마지막 레슨이에요!')}};
@@ -207,8 +241,7 @@ async function startAct(L,i){
   return;
  }
  if(i===0){
-  const items=[];for(let k=0;k<ws.length;k+=2){const g=ws.slice(k,k+2);g.forEach(o=>items.push({o,k:'intro'}));g.forEach((o,j)=>items.push(o.c&&(k/2+j)%2===0?{o,k:'blank3'}:{o,k:'mc',dir:(k/2+j)%2?'k2d':'d2k'}))}
-  openSes('l0',items,{L,act:0});
+  openSes('l0',lessonMix(ws,L.lv),{L,act:0});
  }else if(i===1){
   openSes('l1',ws.map(o=>({o:{id:'r'+o.id,de:o.ex,ko:o.exk},k:'rep'})),{L,act:1});
  }else if(i===2){
@@ -230,7 +263,9 @@ function markAct3(L,turns,spoken){
 /* 오늘 카드: 복습할 단어 먼저, 나머지는 현재 코스 순서대로 새 단어 */
 function newWords(n,lv){lv=lv||S.set.lv;const out=[];for(const L of LORDER[lv]||[]){for(const o of L.words){if(!learned(o))out.push(o);if(out.length>=n)return out}}return out}
 function plan(n){const rev=due().filter(o=>isBiz(CH[o.ci].lv)===isBiz(S.set.lv)).slice(0,Math.ceil(n/2));return{rev,nw:newWords(n-rev.length)}}
-async function startDaily(){const pl=plan(S.set.n);pl.nw=await readyWords(pl.nw);const items=shuf([...pl.rev,...pl.nw]).map(mkItem);if(!items.length){toast('오늘 할 카드가 없어요');return}openSes('word',items)}
+async function startDaily(){const pl=plan(S.set.n);pl.nw=await readyWords(pl.nw);const all=shuf([...pl.rev,...pl.nw]);const items=all.map(mkItem);if(!items.length){toast('오늘 할 카드가 없어요');return}
+ if(['A1','A2'].includes(base(S.set.lv))){const ms=matchSets(all,5);ms.forEach((m,k)=>items.splice(Math.min(items.length,(k+1)*6+k),0,m))}
+ openSes('word',items)}
 function pool(filter,n,ci){
  let base=ci!=null?(BY[ci]||[]).filter(filter):W.filter(o=>learned(o)&&filter(o));
  if(base.length<n&&ci==null){const extra=curLesson().unit.ls.flatMap(l=>l.words).concat(newWords(60)).filter(o=>filter(o)&&!base.includes(o));base=base.concat(extra)}
@@ -256,6 +291,34 @@ ACT.wrongs=()=>{const ws=W.filter(o=>{const p=P(o.id);return p&&p.w>0}).sort((x,
 
 
 /* ---------- 빈칸·문법·리스닝·발음 카드 ---------- */
+/* 짝 맞추기: 한국어 ↔ 영어. 영어 카드를 누르면 발음, 맞으면 사라지고 틀리면 흔들려요 */
+const shortKo=k=>String(k||'').split(/[,;]/)[0].trim().slice(0,14);
+ACT.mtap=b=>{
+ if(!SE)return;const it=SE.cur;if(!it||it.k!=='match')return;
+ const side=b.dataset.s,id=b.dataset.id;if(it.done.has(id))return;
+ if(side==='R')say(disp(WID[id]));
+ if(side==='L')it.selL=it.selL===id?null:id;else it.selR=it.selR===id?null:id;
+ $$('.mt').forEach(x=>x.classList.toggle('sel',(x.dataset.s==='L'&&x.dataset.id===it.selL)||(x.dataset.s==='R'&&x.dataset.id===it.selR)));
+ if(!it.selL||!it.selR)return;
+ const L=it.selL,R=it.selR;it.selL=it.selR=null;SE.ans++;
+ const els=$$('.mt').filter(x=>(x.dataset.s==='L'&&x.dataset.id===L)||(x.dataset.s==='R'&&x.dataset.id===R));
+ if(L===R){
+  it.done.add(L);SE.seen.add(L);if(!SE.miss[L]&&!it.bad.has(L)){SE.first.add(L);SE.ok++}
+  els.forEach(x=>{x.classList.remove('sel');x.classList.add('ok');setTimeout(()=>{x.classList.add('done');x.disabled=true},380)});
+  if(it.done.size===it.ws.length){const fb=$('#fb');if(fb)fb.innerHTML='<div class="fb ok"><h3>모두 맞혔어요!</h3></div>';setTimeout(()=>{if(SE&&SE.cur===it){SE.i++;drawQ()}},700)}
+ }else{
+  it.bad.add(L);SE.miss[L]=(SE.miss[L]||0)+1;SE.seen.add(L);
+  els.forEach(x=>{x.classList.remove('sel');x.classList.add('no');setTimeout(()=>x.classList.remove('no'),450)});
+  const sb=$('.mtg');if(sb){sb.classList.remove('shake');void sb.offsetWidth;sb.classList.add('shake')}
+ }
+};
+/* 단어 목록 → 짝 맞추기 카드 (뜻이 겹치지 않는 3~5개씩) */
+function matchSets(ws,size){
+ size=size||5;const out=[];let cur=[];
+ for(const o of ws){if(!o.ko||o.w.split(' ').length>3)continue;if(cur.some(x=>shortKo(x.ko)===shortKo(o.ko)||x.w===o.w))continue;cur.push(o);if(cur.length===size){out.push(cur);cur=[]}}
+ if(cur.length>=3)out.push(cur);
+ return out.map((ws,k)=>({o:{id:'mt'+k+ws[0].id},k:'match',ws}));
+}
 ACT.fsel=b=>{if(!SE||SE.locked)return;const it=SE.cur;it.sel=+b.dataset.j;$$('.fopt').forEach(x=>x.classList.toggle('sel',x===b));const bl=$('#blk');if(bl&&(it.k==='blank3'||it.k==='gq')){bl.textContent=b.textContent;bl.classList.add('fill')}const c=$('#fchk');if(c)c.disabled=false;if(it.k==='mp')say(it.m[it.sel*2])};
 ACT.fchk=()=>{
  if(!SE||SE.locked)return;const it=SE.cur;if(it.sel==null)return;
@@ -413,7 +476,7 @@ async function boot(){
   await pr;
  }catch(e){if(msg)msg.textContent='단어 파일을 불러오지 못했어요. 새로고침해 주세요.';return}
  buildLessons();
- if(restoreSession()){if(!ALLV.includes(S.set.lv))S.set.lv='A1';if(!S.prof)startOnboarding();else{go();initSync();pushLoad();afterBoot()}}
+ if(restoreSession()){if(!ALLV.includes(S.set.lv))S.set.lv='A1';await migrateLocal();if(!S.prof)startOnboarding();else{go();initSync();pushLoad();afterBoot()}}
  else showAuth();
 }
 boot();

@@ -1,4 +1,4 @@
-/* Wus 영어 — AI 튜터 · 채팅 롤플레이 · 말로 대화 */
+/* Twingle 영어 — AI 튜터 · 채팅 롤플레이 · 말로 대화 */
 'use strict';
 let CT=null,VREC=null,vState='idle';
 const LVD={
@@ -17,7 +17,7 @@ const JSON_RULE=`Respond with ONLY one JSON object (no markdown, no code fences)
 - "end": true only when the scene has naturally come to an end.`;
 const nameLine=()=>S.set.name?`The learner's name is ${S.set.name}. `:'';
 function sysRole(t,lv){
- return `You are a role-play partner in "Wus", an English speaking app for Korean learners. ${nameLine()}
+ return `You are a role-play partner in "Twingle", an English speaking app for Korean learners. ${nameLine()}
 YOUR ROLE: ${t.role}.
 THE LEARNER'S ROLE (in Korean): ${t.me||MYROLE[t.cat]||'나'}.
 SCENE: ${t.ko} (${t.de}). The learner's mission (in Korean): ${t.goal}
@@ -27,7 +27,7 @@ ${JSON_RULE}`;
 }
 function sysTutor(){
  const L=curLesson();
- return `You are Emma, a warm and encouraging English tutor inside the Korean app "Wus" (with us). ${nameLine()}The learner is Korean and currently studies the ${isBiz(S.set.lv)?'business English':'general conversation'} ${base(S.set.lv)} course (unit: ${CH[L.ci].ko} / ${CH[L.ci].de}).
+ return `You are Emma, a warm and encouraging English tutor inside the Korean app "Twingle". ${nameLine()}The learner is Korean and currently studies the ${isBiz(S.set.lv)?'business English':'general conversation'} ${base(S.set.lv)} course (unit: ${CH[L.ci].ko} / ${CH[L.ci].de}).
 - Questions about English (grammar, meaning, nuance, culture, business emails, exams like OPIc, TOEIC Speaking, IELTS): answer clearly in Korean in "ko" (polite 해요체, max ~150 words, use \\n for line breaks, short lists ok), and put 1–3 English example sentences in "en", each on its own line.
 - If the learner writes in English: reply naturally in English in "en" at their level (${lvDesc(S.set.lv)}), with the Korean translation in "ko", and correct mistakes in "fix".
 - If asked to evaluate the learner's level, ask 2–3 short questions first, then give a CEFR estimate with reasons in Korean.
@@ -38,17 +38,17 @@ ${JSON_RULE.replace('"en": your reply in English only.','"en": English text only
 }
 function sysLesson(L){
  const ws=L.words.map(o=>disp(o)+' ('+o.ko+')').join(', ');
- return `You are ${AV[L.unit.tu].n}, a friendly English conversation partner in the app "Wus". ${nameLine()}This is the final "real conversation" step of a lesson for a ${base(L.lv)} learner${isBiz(L.lv)?' in the BUSINESS English course':''}. Lesson theme: ${CH[L.ci].ko} (${CH[L.ci].de}).
+ return `You are ${AV[L.unit.tu].n}, a friendly English conversation partner in the app "Twingle". ${nameLine()}This is the final "real conversation" step of a lesson for a ${base(L.lv)} learner${isBiz(L.lv)?' in the BUSINESS English course':''}. Lesson theme: ${CH[L.ci].ko} (${CH[L.ci].de}).
 TARGET WORDS / PHRASES: ${ws}
 Create a small, realistic ${isBiz(L.lv)?'workplace':'everyday'} situation that fits the theme and naturally needs these words. Ask questions that make the learner USE the target words (one or two per question). Start the conversation yourself with a short greeting and the first question. ${lvDesc(L.lv)} Max 2 short sentences per turn. After about 6 learner turns, praise the learner briefly and set "end": true.
 ${JSON_RULE}`;
 }
 function sysAlpha(L){
- return `You are Emma, a very patient English teacher for an absolute beginner (A1) from Korea in the app "Wus". ${nameLine()}Today's lesson: ${L.al.t} (${L.al.s}). Practice letters, phonics and spelling.
+ return `You are Emma, a very patient English teacher for an absolute beginner (A1) from Korea in the app "Twingle". ${nameLine()}Today's lesson: ${L.al.t} (${L.al.s}). Practice letters, phonics and spelling.
 Do this as a short friendly game: ask the learner to spell their name, a city, or simple words (cat, bed, coffee, school …) letter by letter, or spell a word yourself letter by letter (e.g. "C – A – T") and ask what word it is. Use ONLY very simple English (A1, max 8 words per sentence) and give a short Korean hint inside "ko". Accept spellings like "see ay tee" or "C A T". After about 6 learner turns, praise them and set "end": true.
 ${JSON_RULE}`;
 }
-const SYS_REVIEW=`You evaluate a Korean learner's English in a role-play transcript from the app "Wus". Look ONLY at the learner's lines (marked "LEARNER").
+const SYS_REVIEW=`You evaluate a Korean learner's English in a role-play transcript from the app "Twingle". Look ONLY at the learner's lines (marked "LEARNER").
 Respond with ONLY one JSON object: {"score": integer 0-100, "level": "A1"|"A2"|"B1"|"B2", "summary": string, "good": [string], "fix": [{"wrong": string, "right": string, "why": string}], "useful": [{"en": string, "ko": string}]}
 - "summary": 2–3 encouraging sentences in Korean (해요체) about how the learner did.
 - "good": up to 3 things done well, in Korean.

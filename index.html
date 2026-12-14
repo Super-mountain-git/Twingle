@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Wus">
+<meta name="apple-mobile-web-app-title" content="Twingle">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1020" media="(prefers-color-scheme: dark)">
-<title>Wus 영어</title>
+<title>Twingle 영어</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -112,6 +112,15 @@ label.f{display:grid;gap:6px}label.f>span{font-size:14px;font-weight:700;color:v
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 45%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
 .shake{animation:shake .25s}
+.mtg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.mt{min-height:76px;border-radius:18px;border:2px solid var(--line);border-bottom-width:5px;background:var(--bg);color:var(--ink);font-size:19px;font-weight:700;padding:10px;transition:transform .12s,opacity .3s,border-color .15s}
+.mt:active{transform:translateY(2px)}
+.mt.sel{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--bg))}
+.mt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.mt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.mt.done{opacity:.25;pointer-events:none}
+.ugoal{display:block;font-size:12.5px;font-weight:600;color:var(--mu);margin-top:3px}
+.ugr{margin-left:6px;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
 </style>
 <style>
 /* course path */
@@ -517,7 +526,7 @@ html{overflow-x:clip}
 .onb{position:fixed;inset:0;z-index:70;background:var(--pg);display:none;overflow-y:auto}
 .onb.on{display:block}
 .auth{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 40px) 22px 40px;display:grid;gap:18px}
-.ahero{text-align:center;display:grid;justify-items:center;gap:4px}.amas{width:110px;height:110px;animation:bob 3s ease-in-out infinite}
+.ahero{text-align:center;display:grid;justify-items:center;gap:4px}.amas{width:150px;height:110px;animation:bob 3s ease-in-out infinite}
 .ahero h1{font-size:34px;font-weight:900;letter-spacing:-.04em}.ahero p{margin:0;color:var(--mu);font-weight:700}
 .aform{display:grid;gap:12px}.aerr{min-height:20px;color:var(--bad);font-weight:700;font-size:14px}
 .accs{display:grid;gap:6px}.anote{font-size:13px;color:var(--mu);text-align:center;line-height:1.6}
@@ -530,7 +539,7 @@ html{overflow-x:clip}
 .obtop .bar{flex:1;height:10px}.obtop .bar b{background:#2b45f0}
 .obbody{flex:1;display:grid;align-content:start;gap:18px}
 .obq{display:flex;gap:14px;align-items:flex-start}
-.obav{width:72px;flex:none;position:relative}.obav svg{width:72px;height:72px}
+.obav{width:72px;flex:none;position:relative}.obav svg{width:92px;height:68px;margin-left:-10px}
 .obbadge{position:absolute;left:-6px;bottom:-30px;transform:rotate(-4deg);background:#4fb393;color:#fff;font-weight:900;font-size:14px;padding:6px 10px;border-radius:12px;white-space:nowrap}
 .obb{background:var(--bg);border-radius:26px;padding:16px 20px;font-size:19px;font-weight:700;line-height:1.5;box-shadow:var(--sh);word-break:keep-all}
 .obb.big{font-size:20px}
@@ -595,7 +604,7 @@ body.fabhide #fab,body.fabhide #calfab{opacity:0;pointer-events:none;transform:s
 .pop2 .pact span.on{background:#ffd24d;color:#3a2500}
 .udiv span b{background:linear-gradient(90deg,#2f55ff,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #calfab{color:#ff8f3d}
-/* ---------- Wus: 프로필 사진 · 친구 · 챌린지 ---------- */
+/* ---------- Twingle: 프로필 사진 · 친구 · 챌린지 ---------- */
 .pphoto{position:relative;padding:0;border:0;overflow:visible;cursor:pointer;flex:0 0 auto}
 .pphoto>img,.pphoto>span:first-child{border-radius:50%;overflow:hidden}
 .pcam{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--bg);box-shadow:var(--sh);display:grid;place-items:center;font-size:13px}

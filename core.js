@@ -1,4 +1,4 @@
-/* Wus 영어 — core: 유틸, 발음, 데이터, 저장·동기화, 음성 */
+/* Twingle 영어 — core: 유틸, 발음, 데이터, 저장·동기화, 음성 */
 'use strict';
 const {TOPICS,CATS,PRON,VERBS,T1,T2}=window.WUS_DATA;
 
@@ -211,7 +211,7 @@ function pushState(){
 /* 반드시 버튼 클릭 안에서 바로 불러야 해요 (아이폰 규칙) */
 function pushAsk(){
  const st=pushState();
- if(st==='ios'){toast('Safari 공유 버튼 → 홈 화면에 추가 후, 홈 화면의 Wus 앱에서 켜 주세요');return Promise.resolve(false)}
+ if(st==='ios'){toast('Safari 공유 버튼 → 홈 화면에 추가 후, 홈 화면의 Twingle 앱에서 켜 주세요');return Promise.resolve(false)}
  if(st!=='default'&&st!=='granted')return Promise.resolve(false);
  let p;
  try{p=(window.OneSignal&&OneSignal.Notifications)?OneSignal.Notifications.requestPermission():Notification.requestPermission()}catch(e){p=Promise.resolve()}
@@ -249,8 +249,20 @@ function signOut(){pushLogout();if(syncT){clearTimeout(syncT);syncT=0}localStora
 /* ---------- 동기화 ---------- */
 let syncT=0,syncState='이 기기에만 저장',syncBusy=false;
 const syncBody=()=>({v:2,resetAt:S.resetAt||0,set:S.set,p:S.p,days:S.days,notes:S.notes,saved:S.saved,les:S.les,talk:S.talk,hist:S.hist,prof:S.prof,gq:S.gq,fav:S.fav});
+/* 예전 단어 번호(A1-0001 …) → 새 단어 ID로 학습 기록 옮기기. 레슨 진행 표시는 새 커리큘럼에 맞게 새로 시작해요 */
+let IDMAP=null,IDMAPP=null;
+const OLDID=/^b?[AB][12]-\d{4}$/;
+const hasOld=p=>{for(const k in p||{})if(OLDID.test(k))return true;return false};
+function loadIdMap(){return IDMAPP=IDMAPP||fetch('idmap.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{IDMAP=j}).catch(()=>{IDMAP={}})}
+function migP(d){
+ if(!d||!IDMAP||!hasOld(d.p))return false;const np={};
+ for(const k in d.p){const nk=OLDID.test(k)?IDMAP[k]:k;if(!nk)continue;const r=d.p[k],l=np[nk];if(!l||+r.split(',')[4]>+l.split(',')[4])np[nk]=r}
+ d.p=np;d.les={};return true;
+}
+async function migrateLocal(){if(!hasOld(S.p))return;await loadIdMap();if(migP(S)){save();if(typeof render==='function')render()}}
 function mergeRemote(d){
  if(!d)return;
+ if(hasOld(d.p)||hasOld(S.p)){if(!IDMAP){loadIdMap().then(()=>{mergeRemote(d);save();if(typeof render==='function'&&!$('#onb.on'))render()});return}migP(d);migP(S)}
  if((d.resetAt||0)<(S.resetAt||0))return;
  if((d.resetAt||0)>(S.resetAt||0)){const keep=S.set;S={...blank(),...d,set:{...DEF,...(d.set||keep)}};return}
  if(d.set&&(d.set.ts||0)>(S.set.ts||0))S.set={...S.set,...d.set};
