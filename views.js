@@ -55,9 +55,20 @@ function vCourse(){
  return `<div class="wrap">
  <div class="cprog"><div class="bar thin" aria-label="코스 진도"><b style="width:${dn/Ls.length*100}%"></b></div>
  <div class="uhd"><div><small id="uno">유닛 ${u0.no}</small><b id="uttl">${esc(CH[u0.ci].ko)}</b></div><button class="ubook" id="ubook" data-act="unitw" data-ci="${u0.ci}" aria-label="유닛 단어">${I.book}</button></div></div>
+ ${ckCard()}
  <div class="path">${path}</div>
  <p class="xs mu" style="text-align:center">${COURSES[lv].tr} ${lvName(lv)} ${COURSES[lv].n.replace('비즈니스 ','')} · ${Ls.length}개 레슨 중 ${dn}개 완료</p></div>`;
 }
+/* 5일 점검 · 처음 5일 안내 카드 */
+function ckCard(){
+ if(ckDue())return `<button class="card ckc" data-act="ckstart"><span style="font-size:30px">🎯</span><div style="flex:1;text-align:left"><b>5일 점검이 열렸어요</b><div class="sm mu">지난 5일 배운 단어 15문제 · 약 3분. 결과에 따라 다음 5일 난이도를 맞춰요</div></div><span class="mu">›</span></button>`;
+ const n=studyDays().length,c=ckState();
+ if(n<CKN)return `<div class="card ckc"><span style="font-size:30px">🧩</span><div style="flex:1"><b>처음 5일 · ${Math.min(n+1,CKN)}일째</b><div class="sm mu">짝 맞추기 위주로 단어와 친해지는 기간이에요. 5일을 채우면 첫 점검이 열려요</div></div></div>`;
+ if(c.mode==='slow')return `<div class="card ckc"><span style="font-size:30px">🌱</span><div style="flex:1"><b>다지기 기간</b><div class="sm mu">새 단어를 줄이고 복습을 늘렸어요 · 다음 점검까지 ${Math.max(0,CKN-(n-c.last))}일</div></div></div>`;
+ return '';
+}
+function ckHist(){const h=(S.ck&&S.ck.hist||[]).filter(x=>!x.skip).slice(-10);if(!h.length)return '';
+ return `<div class="card" style="margin-top:12px"><b style="font-size:18px">5일 점검 기록</b><div class="ckh">${h.map(x=>`<div class="ckb"><i style="height:${Math.max(6,x.score)}%;background:${x.score>=85?'var(--ok)':x.score>=60?'var(--pri)':'var(--fl)'}"></i><b>${x.score}</b><small>${x.d.slice(5).replace('-','/')}</small></div>`).join('')}</div><div class="xs mu">85% 이상이면 다음 단원으로, 60% 미만이면 5일 더 다져요</div></div>`}
 function popCard(L,ox){
  const r=S.les[L.id]||{a:[0,0,0,0]};const a=r.a||[0,0,0,0];const d=lesDone(L);
  return `<div class="pop2" style="--ax:calc(50% + ${ox||0}px)"><button class="pmore" data-act="lesson" data-id="${L.id}" aria-label="레슨 자세히">•••</button><div class="ks">${esc(L.ks.ex)}</div><div class="kk">${esc(L.ks.exk)}</div><div class="pact">${['수업','스피킹','응용','대화'].map((t,i)=>`<span class="${a[i]?'on':''}">${a[i]?'✓ ':''}${t}</span>`).join('')}</div>
@@ -336,6 +347,7 @@ function vProfile(){
  <div class="vcard"><div class="vtop"><b>나의 어휘력</b><span class="pill">${today().replace(/-/g,'.')} 측정</span></div><div class="vin"><div class="mu">내가 알고 있는 어휘</div><b class="vn">🌿 ${known.toLocaleString()} 개 🌿</b><div class="mu">나의 어휘 등급</div><b class="vn">🌿 ${known?rank:'-'} 🌿</b><div class="xs mu">${known<10?'새로운 어휘 10개 이상 학습하면 측정돼요':'학습한 단어 수와 레벨로 추정한 값이에요'}</div></div></div>
  <div class="card"><b style="font-size:18px">어휘 레벨별 학습 현황</b><div class="lgd"><span><i style="background:#7b61ff"></i>외운 어휘</span><span><i style="background:#d4cbff"></i>학습한 어휘</span><span><i style="background:var(--sf2)"></i>아직 안 배운 어휘</span></div><div class="vbars">${bars.map(([a,m])=>`<span><i style="height:${a*100}%"></i><em style="height:${m*100}%"></em></span>`).join('')}</div><div class="row xs mu" style="justify-content:space-between"><span>레벨1 (왕초보)</span><span>레벨20 (고급·비즈니스)</span></div></div>
  <div class="card" style="margin-top:12px"><b style="font-size:18px">어휘 숙련도별 학습 현황</b><div class="mbar">${mastery.map(([t,n,c])=>`<i style="flex:${n||0.0001};background:${c}"></i>`).join('')}</div>${mastery.map(([t,n,c])=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span><i class="ldot" style="background:${c}"></i>${t} :</span><b>${n||'-'}</b></div>`).join('')}<div class="dvd"></div><div class="row" style="justify-content:space-between"><span class="mu">총 학습 단어</span><b style="font-size:22px">${known} 개</b></div></div>
+ ${ckHist()}
  ${friendMini()}
  <div class="card lvc" data-act="ltest" role="button" tabindex="0"><span class="lvq">?</span><div><b>내 영어 레벨 확인하기</b><div class="sm mu">총 20문항 · 3~5분</div></div><span class="mu">›</span></div>
  <div class="card lvc" data-act="calendar" role="button" tabindex="0"><span class="lvq" style="background:#f3f3f3">🔥</span><div><b>불꽃 기록부</b><div class="sm mu">1일 1레슨으로 불꽃 유지!</div></div><span class="mu">›</span></div>

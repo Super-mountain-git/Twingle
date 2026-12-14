@@ -248,7 +248,7 @@ function signOut(){pushLogout();if(syncT){clearTimeout(syncT);syncT=0}localStora
 
 /* ---------- 동기화 ---------- */
 let syncT=0,syncState='이 기기에만 저장',syncBusy=false;
-const syncBody=()=>({v:2,resetAt:S.resetAt||0,set:S.set,p:S.p,days:S.days,notes:S.notes,saved:S.saved,les:S.les,talk:S.talk,hist:S.hist,prof:S.prof,gq:S.gq,fav:S.fav});
+const syncBody=()=>({v:2,resetAt:S.resetAt||0,set:S.set,p:S.p,days:S.days,notes:S.notes,saved:S.saved,les:S.les,talk:S.talk,hist:S.hist,prof:S.prof,gq:S.gq,fav:S.fav,ck:S.ck});
 /* 예전 단어 번호(A1-0001 …) → 새 단어 ID로 학습 기록 옮기기. 레슨 진행 표시는 새 커리큘럼에 맞게 새로 시작해요 */
 let IDMAP=null,IDMAPP=null;
 const OLDID=/^b?[AB][12]-\d{4}$/;
@@ -276,6 +276,7 @@ function mergeRemote(d){
  if(d.prof&&!S.prof)S.prof=d.prof;
  for(const k in d.gq||{})S.gq[k]=Math.max(S.gq[k]||0,d.gq[k]);
  for(const k in d.fav||{})if(!(k in S.fav))S.fav[k]=d.fav[k];
+ if(d.ck&&(!S.ck||(d.ck.hist||[]).length>(S.ck.hist||[]).length))S.ck=d.ck;
 }
 async function initSync(){
  if(!hasAI()||!S.set.sync){syncState=hasAI()?'동기화 꺼짐 — 이 기기에만 저장':'이 기기에만 저장';return}

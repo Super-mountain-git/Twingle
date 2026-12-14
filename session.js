@@ -153,6 +153,7 @@ function summary(){
   $('#ses').innerHTML=`${close}<div class="sbody"><div class="sin sum"><div class="mu">추천 코스</div><div class="bigv">${rec}</div><b style="font-size:22px">${COURSES[rec].n} 코스부터 시작해요</b><div class="kv" style="grid-template-columns:repeat(4,1fr)">${LVS.map(l=>`<div><b>${r[l][0]}/${r[l][1]}</b><span class="sm mu">${l}</span></div>`).join('')}</div><button class="btn big" data-act="ltset" data-v="${rec}">${rec} 코스로 시작하기</button></div></div>`;
   return;
  }
+ if(SE.kind==='ck')return ckSummary();
  const ids=[...SE.seen].filter(id=>WID[id]),allIds=[...SE.seen];
  if(['word','cloze','art','order','l0','l2'].includes(SE.kind))applySRS(ids);
  const d=dayRec();const nc=['rep','say','l1','l3','gram','listen','mp'].includes(SE.kind);d.n+=nc?0:SE.ans;d.c+=nc?0:SE.ok;d.m+=mins;d.s=(d.s||0)+SE.spoken;
@@ -202,8 +203,53 @@ ACT.lnext=b=>{const L=SE&&SE.meta.L;$('#ses').classList.remove('on');SE=null;sta
    A2: 카드 → 고르기·빈칸 → 4개마다 짝 맞추기
    B1: 카드 → 빈칸·고르기 → 예문 듣고 고르기
    B2: 카드 → 빈칸·영어로 쓰기 → 예문 듣고 고르기 */
+/* ---------- 처음 5일 · 5일 점검 ---------- */
+const actDay=x=>x&&(x.n||x.t||x.l||x.s||x.g);
+const studyDays=()=>Object.keys(S.days).filter(k=>actDay(S.days[k])).sort();
+const CKN=5;
+function ckState(){S.ck=S.ck||{last:0,mode:'normal',hist:[],t0:0};return S.ck}
+const firstDays=()=>studyDays().length<CKN;          // 처음 5일
+const slowMode=()=>ckState().mode==='slow';          // 점검 60% 미만 → 다음 5일은 천천히
+function ckDue(){const c=ckState(),n=studyDays().length;
+ if(n-c.last>=CKN+3){c.hist.push({d:today(),lv:S.set.lv,skip:1});c.last=n;c.mode='normal';save();toast('5일 점검을 3일 동안 미뤄서 이번 점검은 넘어갔어요');return false}
+ return n-c.last>=CKN}
+/* 지난 5일 동안 배운 단어 */
+function ckWords(){const c=ckState(),days=studyDays(),from=days[c.last]||today();const t0=Date.parse(from+'T00:00:00');
+ return W.filter(o=>{const p=P(o.id);return p&&p.t>=t0&&o.ko})}
+ACT.ckstart=async()=>{
+ let ws=shuf(ckWords());const lv=S.set.lv,b=base(lv);
+ if(ws.length<8)ws=ws.concat(shuf((LORDER[lv]||[]).filter(lesDone).flatMap(L=>L.words).filter(o=>o.ko&&!ws.includes(o)))).slice(0,15);
+ ws=ws.slice(0,15);if(ws.length<5){toast('점검할 단어가 아직 부족해요. 레슨을 조금 더 해 주세요');return}
+ const m=matchSets(ws.slice(0,5),5),rest=ws.slice(5),items=[...m];
+ rest.forEach((o,i)=>{const hasEx=!o.exf&&o.ex&&o.ex.split(/\s+/).length>=3;
+  const k=i%4===0&&hasEx?'listen':i%4===1&&o.c&&!o.exf?'blank3':(b==='B1'||b==='B2')&&i%4===2&&o.w.split(' ').length<=3?'ty':'mc';
+  items.push(k==='mc'?{o,k,dir:i%2?'k2d':'d2k'}:k==='ty'?{o,k,dir:'k2d'}:{o,k})});
+ openSes('ck',items,{ck:1});
+};
+function ckFinish(score){
+ const c=ckState(),n=studyDays().length,res=score>=85?'up':score>=60?'keep':'more';
+ c.hist.push({d:today(),lv:S.set.lv,score,res});c.hist=c.hist.slice(-40);c.last=n;c.mode=res==='more'?'slow':res==='up'?'fast':'normal';
+ // 틀린 단어는 다음 5일 동안 복습에 더 자주
+ const t=dayNo();for(const id in SE.miss){const p=P(id);if(p){p.d=t;setP(id,p)}}
+ save();return res;
+}
+/* 점수 좋으면: 지금 단원의 남은 레슨을 끝낸 걸로 하고 다음 단원으로 */
+ACT.ckskip=()=>{const cur=curLesson(),u=cur.unit;u.ls.forEach(L=>{const r=S.les[L.id]=S.les[L.id]||{a:[0,0,0,0]};r.a=[1,1,1,r.a&&r.a[3]?1:0];r.skip=1});save();closeSes();toast("다음 단원으로 넘어갔어요!")};
+ACT.cknextlv=()=>{const nx={A1:'A2',A2:'B1',B1:'B2',bA1:'bA2',bA2:'bB1',bB1:'bB2'}[S.set.lv];if(!nx)return;S.set.lv=nx;S.set.ts=Date.now();save();closeSes();toast(lvName(nx)+' 단계로 올라갔어요!')};
+function ckSummary(){
+ const ids=[...SE.seen].filter(id=>WID[id]);const score=ids.length?Math.round([...SE.first].filter(id=>WID[id]).length/ids.length*100):0;
+ applySRS(ids);const d=dayRec();d.n+=SE.ans;d.c+=SE.ok;d.m+=Math.max(1,Math.round((Date.now()-SE.t0)/60000));
+ const res=ckFinish(score),lv=S.set.lv,Ls=LORDER[lv]||[],dn=Ls.filter(lesDone).length;
+ const nextLv={A1:'A2',A2:'B1',B1:'B2',bA1:'bA2',bA2:'bB1',bB1:'bB2'}[lv];
+ const msg=res==='up'?['🚀','아주 잘했어요!','다음 단원으로 넘어가도 좋아요. 앞으로 5일은 새 단어를 조금 더 많이 드릴게요.']
+  :res==='keep'?['👍','좋아요, 이 속도로 가요','틀린 단어는 다음 5일 복습에 더 자주 나와요.']
+  :['🌱','조금 더 다져 볼게요','다음 5일은 새 단어를 절반으로 줄이고, 틀린 단어와 짝 맞추기 위주로 복습해요.'];
+ $('#ses').innerHTML=`<div class="shd"><button class="x" data-act="sclose">✕</button></div><div class="sbody"><div class="sin sum"><div style="font-size:48px">${msg[0]}</div><div class="mu">5일 점검</div><div class="bigv">${score}%</div><h2 style="font-size:24px">${msg[1]}</h2><p class="mu" style="text-align:center">${msg[2]}</p>
+ ${res==='up'?`<button class="btn big" data-act="ckskip">다음 단원으로 넘어가기</button>${nextLv&&dn>=Ls.length*.8?`<button class="btn big ghost" data-act="cknextlv">${lvName(nextLv)} 단계로 올라가기</button>`:''}`:''}
+ <button class="btn big ${res==='up'?'ghost':''}" data-act="sclose">확인</button></div></div>`;
+}
 function lessonMix(ws,lv){
- const b=base(lv),items=[];const hasEx=o=>!o.exf&&o.ex&&o.ex.split(/\s+/).length>=3;
+ const b=(firstDays()||slowMode())?'A1':base(lv),items=[];const hasEx=o=>!o.exf&&o.ex&&o.ex.split(/\s+/).length>=3;
  for(let k=0;k<ws.length;k+=2){
   const g=ws.slice(k,k+2);g.forEach(o=>items.push({o,k:'intro'}));
   g.forEach((o,j)=>{const n=k/2+j;
@@ -214,7 +260,7 @@ function lessonMix(ws,lv){
   });
   if((b==='A1'||b==='A2')&&(k+2)%4===0){const m=matchSets(ws.slice(Math.max(0,k-2),k+2),5);if(m.length)items.push(m[0])}
  }
- if(b==='A1'){const m=matchSets(shuf(ws.slice()),5);if(m.length)items.push(m[0])}
+ if(b==='A1'){const m=matchSets(shuf(ws.slice()),5);if(m.length)items.push(m[0]);shuf(ws.filter(hasEx)).slice(0,2).forEach(o=>items.push({o,k:'listen'}))}
  if(b==='B1'||b==='B2')shuf(ws.filter(hasEx)).slice(0,2).forEach(o=>items.push({o,k:'listen'}));
  return items;
 }
@@ -262,9 +308,9 @@ function markAct3(L,turns,spoken){
 /* ---------- builders ---------- */
 /* 오늘 카드: 복습할 단어 먼저, 나머지는 현재 코스 순서대로 새 단어 */
 function newWords(n,lv){lv=lv||S.set.lv;const out=[];for(const L of LORDER[lv]||[]){for(const o of L.words){if(!learned(o))out.push(o);if(out.length>=n)return out}}return out}
-function plan(n){const rev=due().filter(o=>isBiz(CH[o.ci].lv)===isBiz(S.set.lv)).slice(0,Math.ceil(n/2));return{rev,nw:newWords(n-rev.length)}}
+function plan(n){const md=ckState().mode;const nn=md==='slow'?Math.ceil(n/2):md==='fast'?Math.round(n*1.3):n;const rev=due().filter(o=>isBiz(CH[o.ci].lv)===isBiz(S.set.lv)).slice(0,Math.ceil(nn/2));return{rev,nw:newWords(Math.max(2,nn-rev.length))}}
 async function startDaily(){const pl=plan(S.set.n);pl.nw=await readyWords(pl.nw);const all=shuf([...pl.rev,...pl.nw]);const items=all.map(mkItem);if(!items.length){toast('오늘 할 카드가 없어요');return}
- if(['A1','A2'].includes(base(S.set.lv))){const ms=matchSets(all,5);ms.forEach((m,k)=>items.splice(Math.min(items.length,(k+1)*6+k),0,m))}
+ if(firstDays()||slowMode()||['A1','A2'].includes(base(S.set.lv))){const ms=matchSets(all,5);ms.forEach((m,k)=>items.splice(Math.min(items.length,(k+1)*6+k),0,m))}
  openSes('word',items)}
 function pool(filter,n,ci){
  let base=ci!=null?(BY[ci]||[]).filter(filter):W.filter(o=>learned(o)&&filter(o));
