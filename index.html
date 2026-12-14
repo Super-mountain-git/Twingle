@@ -647,6 +647,12 @@ body.fabhide #fab,body.fabhide #calfab{opacity:0;pointer-events:none;transform:s
 <div id="chat" class="cv" role="dialog" aria-modal="true"></div>
 <div id="voice" class="vv" role="dialog" aria-modal="true"></div>
 <div id="sheet"><div id="shc"></div></div>
+<script>
+/* 예상 못 한 오류는 화면 아래에 잠깐 보여 줘요 (원인 찾기용) */
+(()=>{let shown=0;const show=m=>{if(shown++>2)return;const d=document.createElement('div');d.textContent='⚠️ '+String(m).slice(0,160);d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#e5484d;color:#fff;font:600 13px/1.4 -apple-system,sans-serif;padding:10px 12px;border-radius:12px;pointer-events:none';(document.body||document.documentElement).appendChild(d);setTimeout(()=>d.remove(),8000)};
+ addEventListener('error',e=>show((e.message||'오류')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')));
+ addEventListener('unhandledrejection',e=>show((e.reason&&(e.reason.message||e.reason))||'오류'));})();
+</script>
 <script src="capacitor.js"></script>
 <script src="config.js"></script>
 <script src="topics.js"></script>

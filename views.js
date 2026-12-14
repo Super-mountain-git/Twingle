@@ -77,6 +77,7 @@ function afterCourse(){
  if(el&&!scrolledCur){scrolledCur=true;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}))}
  if(!('IntersectionObserver' in window))return;
  const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting||e.boundingClientRect.top<120){const ci=+e.target.dataset.u;const u=UNITS[S.set.lv].find(x=>x.ci===ci);if(!u)continue;const a=$('#uno'),b=$('#uttl'),k=$('#ubook');if(a)a.textContent=`유닛 ${u.no}`;if(b)b.textContent=CH[ci].ko;if(k)k.dataset.ci=ci}}},{rootMargin:'-120px 0px -55% 0px'});
+ if(window.__uio)window.__uio.disconnect();window.__uio=io;   // 화면을 다시 그릴 때마다 감시자가 쌓이지 않게
  $$('.udiv').forEach(d=>io.observe(d));
 }
 ACT.gochal=()=>{location.hash='chal'};

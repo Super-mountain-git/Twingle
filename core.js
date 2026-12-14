@@ -259,10 +259,10 @@ function migP(d){
  for(const k in d.p){const nk=OLDID.test(k)?IDMAP[k]:k;if(!nk)continue;const r=d.p[k],l=np[nk];if(!l||+r.split(',')[4]>+l.split(',')[4])np[nk]=r}
  d.p=np;d.les={};return true;
 }
-async function migrateLocal(){if(!hasOld(S.p))return;await loadIdMap();if(migP(S)){save();if(typeof render==='function')render()}}
+async function migrateLocal(){try{if(!hasOld(S.p))return;await loadIdMap();if(migP(S))save()}catch(e){console.warn('migrate',e)}}
 function mergeRemote(d){
  if(!d)return;
- if(hasOld(d.p)||hasOld(S.p)){if(!IDMAP){loadIdMap().then(()=>{mergeRemote(d);save();if(typeof render==='function'&&!$('#onb.on'))render()});return}migP(d);migP(S)}
+ if(hasOld(d.p)||hasOld(S.p)){if(!IDMAP){loadIdMap().then(()=>{try{mergeRemote(d);save();if(ACC&&typeof route!=='undefined'&&route&&!$('#onb.on'))render()}catch(er){console.warn('merge',er)}});return}migP(d);migP(S)}
  if((d.resetAt||0)<(S.resetAt||0))return;
  if((d.resetAt||0)>(S.resetAt||0)){const keep=S.set;S={...blank(),...d,set:{...DEF,...(d.set||keep)}};return}
  if(d.set&&(d.set.ts||0)>(S.set.ts||0))S.set={...S.set,...d.set};

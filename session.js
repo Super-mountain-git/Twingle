@@ -475,8 +475,16 @@ async function boot(){
   loadWX();
   await pr;
  }catch(e){if(msg)msg.textContent='단어 파일을 불러오지 못했어요. 새로고침해 주세요.';return}
- buildLessons();
- if(restoreSession()){if(!ALLV.includes(S.set.lv))S.set.lv='A1';await migrateLocal();if(!S.prof)startOnboarding();else{go();initSync();pushLoad();afterBoot()}}
- else showAuth();
+ try{
+  buildLessons();
+  if(restoreSession()){if(!ALLV.includes(S.set.lv))S.set.lv='A1';await migrateLocal();if(!S.prof)startOnboarding();else{go();initSync();pushLoad();afterBoot()}}
+  else showAuth();
+ }catch(e){
+  console.error(e);
+  // 화면이 멈추지 않게: 오류 내용을 보여 주고 로그인 화면으로
+  if(msg)msg.textContent='시작 중 오류: '+(e&&e.message||e);
+  try{if(!ACC)showAuth('앱을 시작하다 오류가 났어요: '+(e&&e.message||e))}catch(er){}
+ }
 }
+
 boot();
