@@ -15,7 +15,7 @@
  /* ---------- 읽어주기 (아이폰 기본 음성 엔진) ---------- */
  let NV=[];
  TTS.getSupportedVoices().then(r=>{
-  NV=(r.voices||[]).map((v,i)=>({name:v.name,lang:v.lang,localService:true,voiceURI:v.voiceURI,idx:i})).filter(v=>/^de(-|_|$)/i.test(v.lang));
+  NV=(r.voices||[]).map((v,i)=>({name:v.name,lang:v.lang,localService:true,voiceURI:v.voiceURI,idx:i})).filter(v=>/^en(-|_|$)/i.test(v.lang));
   loadVoices();
  }).catch(()=>{});
  loadVoices=function(){if(NV.length)VOICES=NV};
